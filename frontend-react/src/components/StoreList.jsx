@@ -16,6 +16,7 @@ function StoreList({ status, stores, error, favoriteIds, isLoggedIn, onRetry, on
   const coupons = useCoupons(status === 'ready' ? stores : EMPTY)
 
   const hpStores = stores.filter(s => s.source === 'hotpepper')
+  const isHotpepper = hpStores.length > 0
   const checked = hpStores.filter(s => coupons[s.store_id] !== undefined).length
   const withCoupon = stores.filter(s => coupons[s.store_id]?.length)
   const checking = status === 'ready' && checked < hpStores.length
@@ -124,7 +125,7 @@ function StoreList({ status, stores, error, favoriteIds, isLoggedIn, onRetry, on
               )}
             </section>
 
-            <HotpepperCredit />
+            {isHotpepper && <HotpepperCredit />}
           </LayoutGroup>
         )}
       </main>
