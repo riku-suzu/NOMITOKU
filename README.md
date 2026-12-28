@@ -31,9 +31,10 @@
 
 - `frontend-react/` — 画面（`src/pages/` に各ページ）
 - `api/` — API（`routers/` に URL ごとの処理、`cruds/` にデータベース操作、`extra_modules/auth/` にログイン、`hotpepper.py`・`google_places.py` に外部 API とのやり取り）
-- `init.sql` — テーブル定義
+- `docker-compose.yaml` — 画面・API・MySQL をまとめて動かす開発環境（`docker compose up` で起動）
+- `init.sql` — MySQL のテーブル定義
 
-API には次の環境変数を設定します。
+API には次の環境変数を設定します。手元で動かすときは、`.env` に書きます。
 
 ```
 DATABASE_URL=...           # データベースの接続先
