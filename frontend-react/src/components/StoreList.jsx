@@ -5,6 +5,7 @@ import Icon from './Icon'
 import StoreCard from './StoreCard'
 import EmptyState from './EmptyState'
 import HotpepperCredit from './HotpepperCredit'
+import SampleCouponNote from './SampleCouponNote'
 import { StoreCardSkeleton } from './Skeleton'
 import { useCoupons } from '../hooks/useCoupons'
 import { stagger, fade, tap } from '../utils/motion'
@@ -21,7 +22,9 @@ function StoreList({ status, stores, error, favoriteIds, isLoggedIn, onRetry, on
   const withCoupon = stores.filter(s => coupons[s.store_id]?.length)
   const checking = status === 'ready' && checked < hpStores.length
 
-  const visible = filter === 'coupon' ? withCoupon : stores
+  // Google のデータのクーポンは全店に付けた見本なので、絞り込みはホットペッパーのときだけ使う
+  const couponOnly = isHotpepper && filter === 'coupon'
+  const visible = couponOnly ? withCoupon : stores
   const favorites = visible.filter(s => favoriteIds.includes(s.store_id))
   const others = visible.filter(s => !favoriteIds.includes(s.store_id))
   const farthest = stores.at(-1)?.distance
@@ -75,14 +78,16 @@ function StoreList({ status, stores, error, favoriteIds, isLoggedIn, onRetry, on
           </motion.button>
         </div>
 
-        {status === 'ready' && stores.length > 0 && (
+        {status === 'ready' && stores.length > 0 && (isHotpepper ? (
           <FilterBar
             filter={filter}
             onChange={setFilter}
             counts={{ all: stores.length, coupon: withCoupon.length }}
             progress={checking ? { done: checked, total: hpStores.length } : null}
           />
-        )}
+        ) : (
+          <SampleCouponNote />
+        ))}
 
         {status === 'loading' && (
           <ul className="store-list" aria-busy="true">
@@ -118,7 +123,7 @@ function StoreList({ status, stores, error, favoriteIds, isLoggedIn, onRetry, on
             <section className="list-section">
               {favorites.length > 0 && <h2 className="section-label">近くのお店</h2>}
               {renderList(others)}
-              {filter === 'coupon' && withCoupon.length === 0 && (
+              {couponOnly && withCoupon.length === 0 && (
                 <EmptyState icon="ticket" title={checking ? 'クーポンを確認しています' : 'クーポンのあるお店がありません'}>
                   {checking ? '見つかり次第ここに表示されます。' : '「すべて」に戻すと、ほかのお店も見られます。'}
                 </EmptyState>

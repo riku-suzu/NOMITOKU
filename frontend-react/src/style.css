@@ -443,6 +443,21 @@ a { color: inherit; }
 
 .store-list { display: flex; flex-direction: column; gap: 12px; }
 
+/* クーポンが見本だという断り（一覧の上と、詳細のクーポンの下） */
+.sample-note {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+.sample-note .icon { margin-top: 2px; color: var(--accent); }
+.ticket + .sample-note { margin: 12px 0 0; }
+
 /* ----- お店カード ----- */
 .store-card {
   display: block;
