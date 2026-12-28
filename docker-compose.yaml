@@ -1,12 +1,13 @@
-version: '3'
+# 画面・API・データベース（MySQL）をまとめて動かす開発用の設定。起動: docker compose up
+# 画面は http://localhost:3001 、API は http://localhost:8000
 services:
   frontend-react:
-    image: myj-fastapi-web-app-frontend-react
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend-react
+    image: node:24-bookworm-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
     volumes:
       - ./frontend-react:/app
+      - /app/node_modules # ホストマシンの node_modules と混ざらないよう、コンテナ専用にする
     ports:
       - 3001:3001
     environment:
@@ -16,6 +17,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
+    # Dockerfile.api は本番用なので、開発中はコードの変更が反映されるよう --reload を付ける
+    command: poetry run uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir api
     volumes:
       - .:/src
     ports:
@@ -23,6 +26,7 @@ services:
     env_file:
       - .env
     environment:
+      DATABASE_URL: mysql+pymysql://root@db:3306/demo?charset=utf8mb4 # .env の値より、こちらが優先される
       WATCHFILES_FORCE_POLLING: 'true' # 環境によってホットリロードのために必要
       TZ: Asia/Tokyo # タイムゾーンを日本時間に設定
   db:

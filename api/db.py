@@ -8,14 +8,16 @@ from sqlalchemy.orm import Session, sessionmaker
 
 DB_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg2://root@db:5432/demo")
 SQLITE_SCHEMA = Path(__file__).parent / "sqlite_schema.sql"
+# SQL をログに出すのは、開発中に SQL_ECHO=1 を付けて起動したときだけ（本番では設定しない）
+SQL_ECHO = os.environ.get("SQL_ECHO") == "1"
 
 
 def _create_engine(url: str) -> Engine:
     if not url.startswith("sqlite"):
-        return create_engine(url, echo=True)
+        return create_engine(url, echo=SQL_ECHO)
 
     # ローカル開発用: SQLite の場合はテーブルを自動作成する
-    engine = create_engine(url, echo=True, connect_args={"check_same_thread": False})
+    engine = create_engine(url, echo=SQL_ECHO, connect_args={"check_same_thread": False})
     raw = engine.raw_connection()
     try:
         raw.driver_connection.executescript(SQLITE_SCHEMA.read_text())

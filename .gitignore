@@ -172,3 +172,6 @@ cython_debug/
 
 # ローカル開発用 SQLite
 local.db
+
+# Claude Code の個人用の設定
+.claude/settings.local.json
