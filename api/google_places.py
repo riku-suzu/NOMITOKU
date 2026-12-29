@@ -4,6 +4,7 @@ Google Places API 連携（ホットペッパーが使えないときの予備�
 - お店の検索: Places API (New) の searchNearby（GOOGLE_PLACES_API_KEY が必要）
 - クーポン: 実際の情報は取れないので、デモ用の文言をお店ごとに割り当てる
 """
+import hashlib
 import logging
 import os
 from datetime import datetime
@@ -65,6 +66,12 @@ def _search(lat: float, lng: float) -> list[dict]:
         return []
 
 
+def _to_store_id(place_id: str) -> int:
+    """Google の ID（文字列）から、お気に入りの保存に使う数値の ID を作る"""
+    # 組み込みの hash() は起動のたびに結果が変わるので使わない
+    return int(hashlib.sha256(place_id.encode()).hexdigest(), 16) % (10**9)
+
+
 def _today_hours(place: dict) -> str:
     weekday_text = place.get("regularOpeningHours", {}).get("weekdayDescriptions", [])
     today_idx = datetime.now().weekday()  # 0=月曜, 6=日曜（Google APIと同じ順序）
@@ -83,7 +90,7 @@ def nearby_stores(lat: float, lng: float) -> list[dict]:
         place_lat = loc.get("latitude", 0)
         place_lng = loc.get("longitude", 0)
         meters = geo.distance_m(lat, lng, place_lat, place_lng)
-        store_id = abs(hash(place.get("id", ""))) % (10**9)
+        store_id = _to_store_id(place.get("id", ""))
 
         stores.append((meters, {
             "store_id": store_id,

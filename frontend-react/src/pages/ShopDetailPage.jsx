@@ -8,6 +8,7 @@ import CouponList from '../components/CouponList'
 import EmptyState from '../components/EmptyState'
 import FavoriteButton from '../components/FavoriteButton'
 import HotpepperCredit from '../components/HotpepperCredit'
+import SampleCouponNote from '../components/SampleCouponNote'
 import { Skeleton } from '../components/Skeleton'
 import { fetchFavoriteIds, fetchStore, hasToken, updateFavoriteIds } from '../utils/api'
 import { stagger, rise, tap } from '../utils/motion'
@@ -91,7 +92,10 @@ function ShopDetailPage() {
                   </p>
                 </>
               ) : (
-                <div className="ticket"><p className="ticket-name">{store.coupon}</p></div>
+                <>
+                  <div className="ticket"><p className="ticket-name">{store.coupon}</p></div>
+                  <SampleCouponNote />
+                </>
               )}
             </motion.section>
 
